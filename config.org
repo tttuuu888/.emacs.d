@@ -1377,6 +1377,7 @@ Treat quoted strings and balanced delimiters as single units."
                               (plantuml . t)
                               (python . t)
                               (shell . t))
+   org-blank-before-new-entry '((heading . t) (plain-list-item . auto))
    org-capture-templates
    `(("i" "Inbox"
       entry (file+headline ,my-org-gtd "Inbox") "* %?\n%U")
