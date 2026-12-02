@@ -3263,10 +3263,7 @@ Outside a project, kill the buffers under `default-directory'."
 
 (use-package js
   :ensure nil
-  :hook (js-json-mode . my-js-json-mode-hook)
-  :config
-  (defun my-js-json-mode-hook ()
-    (setq js-indent-level 2)))
+  :custom (js-indent-level 2))
 
 (use-package lua-mode
   :ensure nil)
@@ -3513,7 +3510,6 @@ Outside a project, kill the buffers under `default-directory'."
          ("\\.jsx\\'" . js2-jsx-mode))
   :hook (js2-mode . eglot-ensure)
   :config
-  (setq js2-basic-offset 2)
   (add-hook 'js2-mode-hook 'js2-imenu-extras-mode))
 
 (use-package emmet-mode
