@@ -3263,7 +3263,64 @@ Outside a project, kill the buffers under `default-directory'."
 
 (use-package js
   :ensure nil
-  :custom (js-indent-level 2))
+  :custom (js-indent-level 2)
+  :config
+  (defun evil-json--member-end ()
+    "Move to the end of the JSON member or element at point and return it."
+    ;; Step over the key of a "key": value member.
+    (let ((start (point)))
+      (when (eq (char-after) ?\")
+        (forward-sexp)
+        (skip-chars-forward " \t\n")
+        (if (eq (char-after) ?:)
+            (progn (forward-char) (skip-chars-forward " \t\n"))
+          ;; No colon: it was a string element, not a key.
+          (goto-char start))))
+    ;; Step over the value.  Numbers like 1.5 or 1e-3 are not a single sexp.
+    (if (memq (char-after) '(?\" ?\{ ?\[))
+        (forward-sexp)
+      (skip-chars-forward "^,]} \t\n"))
+    (point))
+
+  (defun evil-json--comma-after (pos)
+    "Return the position of the comma that follows POS, or nil."
+    (save-excursion
+      (goto-char pos)
+      (skip-chars-forward " \t")
+      (and (eq (char-after) ?,) (point))))
+
+  (defun evil-json--comma-before (pos)
+    "Return the position of the comma that precedes POS, or nil."
+    (save-excursion
+      (goto-char pos)
+      (skip-chars-backward " \t\n")
+      (and (eq (char-before) ?,) (1- (point)))))
+
+  (defun evil-json-kill ()
+    "Kill the JSON member or element that starts on the current line."
+    (interactive)
+    (when (save-excursion
+            (back-to-indentation)
+            (or (eolp) (memq (char-after) '(?\} ?\]))))
+      (user-error "No JSON member on this line"))
+    (back-to-indentation)
+    (let* ((bol (pos-bol))
+           (beg (point))
+           (end (evil-json--member-end))
+           (comma-after (evil-json--comma-after end))
+           (comma-before (unless comma-after (evil-json--comma-before beg))))
+      (goto-char (if comma-after (1+ comma-after) end))
+      (skip-chars-forward " \t")
+      (if (eolp)
+          ;; Nothing else on the line: kill whole lines.
+          (evil-delete bol (pos-bol 2) 'line)
+        (evil-delete beg (point)))
+      (when comma-before
+        (save-excursion (goto-char comma-before) (delete-char 1)))
+      (back-to-indentation)))
+
+  (evil-leader/set-key-for-mode 'js-json-mode
+    "k"  'evil-json-kill))
 
 (use-package lua-mode
   :ensure nil)
