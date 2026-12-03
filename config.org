@@ -3517,12 +3517,7 @@ Outside a project, kill the buffers under `default-directory'."
     "ee"  'sk-sly-eval
     "ef"  'sly-eval-defun
     "er"  'sly-eval-region
-    "es"  'sly-mrepl-sync
-    "csd" 'sly-stickers-clear-defun-stickers
-    "csk" 'sly-stickers-clear-buffer-stickers
-    "csr" 'sly-stickers-replay
-    "css" 'sly-stickers-dwim
-    "csF" 'sly-stickers-forget)
+    "es"  'sly-mrepl-sync)
   (evil-leader/set-key-for-mode 'sly-mrepl-mode
     "l"  'consult-history
     "z"  'sly-switch-to-most-recent
@@ -3543,6 +3538,12 @@ Outside a project, kill the buffers under `default-directory'."
     (kbd "RET") 'sly-mrepl-return)
   (evil-define-minor-mode-key 'normal 'sly-popup-buffer-mode
     "q"  'quit-window))
+
+(use-package sly-stickers
+  :ensure nil
+  :config
+  (sk-C-c-map-to-leader-c-map sly-stickers-mode-map)
+  (sk-C-c-map-to-leader-c-map sly-stickers-shortcut-mode-map))
 
 (use-package web-mode
   :mode (("\\.html\\'"    . web-mode)
