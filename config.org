@@ -1515,7 +1515,7 @@ Treat quoted strings and balanced delimiters as single units."
       (call-process "import" nil nil nil img)
       (when (file-exists-p img)
         (insert (concat "[[file:" img "]]")))))
-  (defun org-html--embed-image (source attributes info)
+  (defun my-org-html-embed-image (source attributes info)
     (let* ((url-p (ffap-url-p source))
            (ext (file-name-extension source))
            (prefix (if (string= "svg" ext)
@@ -1533,7 +1533,7 @@ Treat quoted strings and balanced delimiters as single units."
               (lambda (func source attributes info)
                 (if (not (equal 'embed (plist-get info :html-inline-images)))
                     (apply func (list source attributes info))
-                  (apply #'org-html--embed-image
+                  (apply #'my-org-html-embed-image
                          (list source attributes info)))))
   (let* ((html-backend (org-export-get-backend 'html))
          (options (org-export-backend-options html-backend))
