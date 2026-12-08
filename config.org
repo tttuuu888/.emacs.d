@@ -2782,13 +2782,19 @@ The selection happens once vertico has computed its candidates."
 
   (defun sk-consult-line (&optional initial)
     (interactive)
-    (let ((curr-line (line-number-at-pos (point) consult-line-numbers-widen))
-          (symbol (thing-at-point 'symbol)))
-      (minibuffer-with-setup-hook
-          (lambda ()
-            (when symbol (setq minibuffer-default symbol))
-            (sk-consult-line--preselect curr-line))
-        (consult-line initial (not consult-line-start-from-top)))))
+    (if (and buffer-file-name
+             (> (buffer-size) large-file-warning-threshold)
+             (not (buffer-modified-p))
+             (let ((default-directory (file-name-directory buffer-file-name)))
+               (executable-find "rg" (file-remote-p buffer-file-name))))
+        (consult-ripgrep (list buffer-file-name) initial)
+      (let ((curr-line (line-number-at-pos (point) consult-line-numbers-widen))
+            (symbol (thing-at-point 'symbol)))
+        (minibuffer-with-setup-hook
+            (lambda ()
+              (when symbol (setq minibuffer-default symbol))
+              (sk-consult-line--preselect curr-line))
+          (consult-line initial (not consult-line-start-from-top))))))
 
   (defun consult-occur ()
     (interactive)
