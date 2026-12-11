@@ -2948,9 +2948,9 @@ Select its window unless BUFFER matches `my-popper-no-focus-buffers'."
   :config
   (evil-leader/set-key (kbd "<DEL>") 'sk-hungry-backspace)
   (evil-define-key 'normal prog-mode-map
-    "gd" 'xref-find-definitions
+    "gd" 'sk-xref-find-definitions
     "gp" 'xref-go-back
-    "gr" 'xref-find-reference-here
+    "gr" 'sk-xref-find-references
     "g[" 'xref-go-back)
   (defun sk-hungry-backspace (n)
     (interactive "p")
@@ -3021,16 +3021,38 @@ in case of ((|))."
 
 (use-package xref
   :ensure nil
-  :commands xref-find-reference-here
+  :commands (sk-xref-find-definitions sk-xref-find-references)
   :bind (:map xref--xref-buffer-mode-map
           ("<return>" . xref-quit-and-goto-xref)
           ("<RET>"    . xref-quit-and-goto-xref))
   :config
   (require 'dumb-jump)
   (evil-set-initial-state 'xref--xref-buffer-mode 'emacs)
-  (defun xref-find-reference-here ()
+
+  (defun sk-xref--with-eglot-fallback (fn)
+    "Call FN, and if eglot was the backend and failed, retry FN without eglot."
+    (condition-case err
+        (funcall fn)
+      (error
+       (if (not (eq (xref-find-backend) 'eglot))
+           (signal (car err) (cdr err))
+         (let ((xref-backend-functions
+                (remq 'eglot-xref-backend xref-backend-functions)))
+           (funcall fn))))))
+
+  (defun sk-xref-find-definitions ()
     (interactive)
-    (xref-find-references (thing-at-point 'symbol)))
+    ;; To skip the identifier prompt
+    (setq this-command 'xref-find-definitions)
+    (sk-xref--with-eglot-fallback
+     (lambda () (call-interactively #'xref-find-definitions))))
+
+  (defun sk-xref-find-references ()
+    (interactive)
+    (let ((symbol (thing-at-point 'symbol)))
+      (sk-xref--with-eglot-fallback
+       (lambda () (xref-find-references symbol)))))
+
   (add-hook 'xref-after-jump-hook #'which-func-update))
 
 (use-package gdb-mi
