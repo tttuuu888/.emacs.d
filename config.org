@@ -2597,11 +2597,19 @@ Stop trying if the input changes before the candidate appears."
         (lambda (buffer) (plist-put (vertico-posframe-get-size buffer)
                                     :width (my-vertico-posframe-width))))
   (defun my-vertico-posframe-width ()
-    (min (- (frame-width) 5) 140))
+    ;; posframe enforces vertico-posframe's min width, 62% of the frame.
+    (max (min (- (frame-width) 5) 140)
+         (round (* (frame-width) 0.62))))
   (defun my-vertico-posframe-truncate-lines (&rest _)
+    "Wrap lines only if the prompt line does not fit in the posframe."
+    ;; The candidate count is not in the buffer text, so add its width too.
     (setq vertico-posframe-truncate-lines
-          (< (string-width
-              (buffer-substring-no-properties (point-min) (point-max)))
+          (< (+ (string-width
+                 (or (and vertico--count-ov
+                          (overlay-get vertico--count-ov 'before-string))
+                     ""))
+                (string-width
+                 (buffer-substring-no-properties (point-min) (point-max))))
              (- (my-vertico-posframe-width) 2))))
   (defun my-vertico-posframe-pad-tty (&rest _)
     (unless (display-graphic-p)
