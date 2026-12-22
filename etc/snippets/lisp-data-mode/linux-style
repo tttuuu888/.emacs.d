@@ -3,4 +3,4 @@
 # key: ,ls
 # --
 ((c-mode . ((indent-tabs-mode . t)
-            (c-default-style  . "linux"))))
+            (c-file-style  . "linux"))))
